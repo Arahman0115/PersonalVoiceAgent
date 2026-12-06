@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Share with JARVIS</title>
+  <style>
+    :root { color-scheme: dark; font: 14px system-ui, sans-serif; }
+    body { width: 240px; padding: 10px; background: #19191b; color: #f2eef0; }
+    button { padding: 8px 11px; background: #ffc17b; color: #21130e; border: 0; border-radius: 8px; font: inherit; cursor: pointer; }
+    p { margin: 10px 0 0; color: #ccc4c9; }
+    p:empty { display: none; }
+    #open-console { margin-top: 10px; }
+  </style>
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <button id="share" type="button">Share this page with JARVIS</button>
+  <button id="navigation-enable" type="button" style="margin-top:8px">Enable voice navigation on this site</button>
+  <button id="navigation-disable" type="button" style="margin-top:8px">Disable voice navigation on this site</button>
+  <button id="tabs-enable" type="button" style="margin-top:8px">Enable all-tab discovery &amp; switching</button>
+  <p id="status" role="status"></p>
+  <button id="open-console" type="button" hidden>Open JARVIS</button>
+</body>
+</html>

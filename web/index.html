@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101112">
+  <title>JARVIS · Voice Console</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="desktop.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body data-jarvis-console>
+  <main class="console" aria-label="JARVIS voice console">
+    <header class="titlebar">
+      <div class="brand">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+        <span>JARVIS <small>Voice console</small></span>
+      </div>
+      <div class="header-actions">
+        <span class="connection" id="connection"><i></i><span>Checking Ollama</span></span>
+        <button id="actions-open" class="utility" type="button">Actions</button>
+        <button id="settings-open" class="utility" type="button">Settings</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <section class="stage" aria-label="Voice controls" data-state="idle">
+        <div class="stage-top"><span><i></i><span id="state" role="status">Standby</span></span><span>LOCAL AUDIO</span></div>
+        <div class="orb-area" aria-hidden="true">
+          <canvas id="orb" width="680" height="680"></canvas>
+          <div class="axis horizontal"></div><div class="axis vertical"></div>
+        </div>
+        <div class="voice-controls">
+          <button id="mic" class="mic" type="button" aria-label="Start recording" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+              <rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5.5 11.5v.5a6.5 6.5 0 0 0 13 0v-.5M12 18.5V22m-3 0h6"/>
+            </svg>
+            <span class="stop-glyph" aria-hidden="true"></span>
+          </button>
+          <span id="mic-label">Click to talk</span>
+          <span class="shortcut"><kbd>SPACE</kbd> Hold to talk <span aria-hidden="true">·</span> <kbd>ESC</kbd> Stop</span>
+        </div>
+      </section>
+
+      <section class="conversation" aria-labelledby="chat-title">
+        <div class="chat-header">
+          <h1 id="chat-title">Conversation</h1>
+          <div class="chat-actions">
+            <button id="history-open" class="utility" type="button">History</button>
+            <button id="clear" class="utility" type="button">+ New chat</button>
+          </div>
+        </div>
+        <div class="chat-scroll" id="chat-scroll">
+          <div class="empty" id="empty">
+            <span class="empty-icon" aria-hidden="true">✦</span>
+            <h2>What’s on your mind?</h2>
+            <p>Speak into your mic or send a message.</p>
+            <div class="suggestions">
+              <button type="button" data-prompt="Help me make a simple plan for my day.">Plan my day <span aria-hidden="true">↗</span></button>
+              <button type="button" data-prompt="Explain how black holes work in plain English.">Explain black holes <span aria-hidden="true">↗</span></button>
+            </div>
+          </div>
+          <div id="messages" aria-label="Messages"></div>
+        </div>
+        <div class="composer-area">
+          <div id="shared-page" class="page-attachment" hidden>
+            <span id="shared-title"></span>
+            <button id="shared-remove" class="utility" type="button" aria-label="Remove shared page">✕</button>
+          </div>
+          <div id="shared-screen" class="page-attachment" hidden>
+            <img id="screen-thumb" alt="" width="49" height="32">
+            <span id="screen-status" role="status"></span>
+            <button id="screen-remove" class="utility" type="button" aria-label="Remove screenshot">✕</button>
+          </div>
+          <p id="notice" role="status" hidden></p>
+          <form id="composer">
+            <label for="prompt" class="sr-only">Message JARVIS</label>
+            <input id="prompt" maxlength="3000" placeholder="Message JARVIS…" autocomplete="off" required>
+            <button id="send" type="submit" aria-label="Send message">↑</button>
+            <button id="stop" type="button" aria-label="Stop current response" hidden>■</button>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span><i></i><span id="model-label">Qwen3 8B</span></span>
+      <span><i></i><span id="voice-label">Phonon 31M · Hugh</span></span>
+      <span><i></i><span id="asr-engine">Parakeet · English</span></span>
+    </footer>
+  </main>
+
+  <dialog id="actions" aria-labelledby="actions-title">
+    <div class="dialog-title">
+      <h2 id="actions-title">Desktop actions</h2>
+      <form method="dialog"><button id="actions-close" class="utility" aria-label="Close actions">✕</button></form>
+    </div>
+    <form id="actions-form">
+      <label for="action-kind">Action</label>
+      <select id="action-kind">
+        <option value="open">Open in browser</option>
+        <option value="search">Search in browser</option>
+        <option value="command">Run a command</option>
+      </select>
+      <label id="action-target-label" for="action-target">Web address</label>
+      <input id="action-target" maxlength="3000" autocomplete="off">
+      <label id="action-admin-row" class="switch" hidden><input id="action-admin" type="checkbox"> Run as administrator</label>
+      <button id="action-review" class="utility" type="submit">Review</button>
+    </form>
+    <section id="action-confirmation" hidden aria-label="Review desktop action">
+      <p id="action-summary"></p>
+      <pre id="action-preview"></pre>
+      <div class="dialog-buttons">
+        <button id="action-back" class="utility" type="button">Back</button>
+        <button id="action-run" class="utility primary" type="button">Run</button>
+      </div>
+    </section>
+    <p id="action-status" role="status"></p>
+    <pre id="action-output" hidden></pre>
+  </dialog>
+
+  <dialog id="chat-history" aria-labelledby="history-title">
+    <div class="dialog-title">
+      <h2 id="history-title">Chat history</h2>
+      <form method="dialog"><button class="utility" aria-label="Close history">✕</button></form>
+    </div>
+    <p id="history-status" role="status"></p>
+    <ul id="history-list"></ul>
+  </dialog>
+
+  <dialog id="settings">
+    <div class="dialog-title"><h2>Settings</h2><form method="dialog"><button class="utility" aria-label="Close settings">✕</button></form></div>
+    <label for="brain">Conversation model</label>
+    <select id="brain"><option value="qwen3:8b">Qwen3 8B</option><option value="qwen3:4b">Qwen3 4B · Faster</option><option value="qwen2.5-coder:7b">Qwen2.5-Coder 7B</option></select>
+    <label for="voice">Voice</label>
+    <select id="voice"><option value="phonon/Hugh">Hugh · Phonon</option></select>
+    <p id="voice-setup" hidden></p>
+    <label class="switch"><input type="checkbox" id="spoken" checked> Read replies aloud</label>
+    <label class="switch"><input type="checkbox" id="web-search" checked> Search the web when needed</label>
+    <button class="utility preview" id="preview" type="button">▶ Preview voice</button>
+    <p id="preview-status" role="status"></p>
+  </dialog>
+</body>
+</html>
